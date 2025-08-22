@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>اختبار: مشكلة الثقافة</title>
+  <style>
+    body { font-family: Tahoma, sans-serif; background: #f9f9f9; text-align: center; direction: rtl; }
+    .quiz-container { max-width: 700px; margin: auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .question { font-size: 20px; margin-bottom: 15px; font-weight: bold; }
+    .options { text-align: right; margin-bottom: 20px; }
+    .options label { display: block; padding: 8px; margin: 5px 0; background: #f1f1f1; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+    .options label:hover { background: #ddd; }
+    #timer { font-size: 18px; color: red; margin-bottom: 15px; }
+    button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+    button:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h2>اختبار كتاب مشكلة الثقافة – مالك بن نبي</h2>
+    <div id="timer">الوقت: 40 ثانية</div>
+    <div id="quiz"></div>
+    <button id="nextBtn" onclick="nextQuestion()">التالي</button>
+    <div id="result"></div>
+  </div>
+
+<script>
+const questions = [
+  { q: "ما هو المحور الأساسي لكتاب مشكلة الثقافة؟", options: ["الاقتصاد", "الثقافة", "السياسة", "التاريخ"], answer: 1 },
+  { q: "يرى مالك بن نبي أن النهضة تبدأ من:", options: ["السياسة", "العلم", "الفرد", "الثقافة"], answer: 3 },
+  { q: "العالم المتخلف يعاني من:", options: ["زيادة الموارد", "مشكلة تقنية فقط", "مشكلة ثقافية", "قلة السكان"], answer: 2 },
+  { q: "الثقافة عند مالك بن نبي هي:", options: ["مجموعة معارف", "طريقة حياة", "اقتصاديات المجتمع", "نظام سياسي"], answer: 1 },
+  { q: "من عناصر الثقافة التي يذكرها مالك بن نبي:", options: ["الأخلاق", "الرياضة", "السكان", "اللغة فقط"], answer: 0 },
+  { q: "يربط المؤلف بين النهضة و:", options: ["النفط", "التقنية", "الإنسان", "الموارد الطبيعية"], answer: 2 },
+  { q: "التخلف سببه الأساسي هو:", options: ["الفقر", "ضعف الثقافة", "قلة التعليم", "الاستعمار فقط"], answer: 1 },
+  { q: "يرى بن نبي أن الاستعمار هو:", options: ["قدر حتمي", "نتيجة لضعف داخلي", "ظاهرة اقتصادية", "مسألة سياسية بحتة"], answer: 1 },
+  { q: "الثقافة تحدد:", options: ["القوانين", "المسار التاريخي للأمم", "الموارد", "عدد السكان"], answer: 1 },
+  { q: "العنصر الجوهري في بناء الحضارة هو:", options: ["التقنية", "الموارد الطبيعية", "الإنسان", "الجيش"], answer: 2 },
+  { q: "الوعي الثقافي يؤدي إلى:", options: ["التخلف", "النهضة", "الفراغ", "الانقسام"], answer: 1 },
+  { q: "من مكونات الثقافة:", options: ["العلم والأخلاق والجمال والعمل", "السياسة", "الاقتصاد", "التجارة فقط"], answer: 0 },
+  { q: "يرى المؤلف أن فقدان الفعالية الثقافية ينتج عنه:", options: ["الانحطاط", "التقدم", "الوحدة", "الغنى"], answer: 0 },
+  { q: "الثقافة في مفهوم مالك بن نبي تشمل:", options: ["التعليم الرسمي فقط", "جميع مظاهر الحياة", "الاقتصاد", "السياسة فقط"], answer: 1 },
+  { q: "الثقافة هي التي تصنع:", options: ["القوانين", "النهضة", "الموارد", "الأحزاب"], answer: 1 },
+  { q: "الإنسان الفعال هو:", options: ["الذي يملك أخلاقًا وعلمًا", "الذي يملك مالاً", "الذي يملك سلطة", "الذي يعيش في مدينة"], answer: 0 },
+  { q: "يرى بن نبي أن الثقافة هي أساس:", options: ["السياسة", "الحضارة", "التجارة", "الاقتصاد"], answer: 1 },
+  { q: "الاستعمار يستغل:", options: ["ضعف الموارد", "ضعف الثقافة", "النفط", "التاريخ"], answer: 1 },
+  { q: "الثقافة تحدد علاقة الإنسان:", options: ["بالمال", "بالسياسة", "بالكون والإنسان والعمل", "بالقوانين فقط"], answer: 2 },
+  { q: "النهضة لا تقوم إلا على:", options: ["الأرض", "الثروة", "الثقافة", "الحرب"], answer: 2 }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let timer;
+let timeLeft = 40;
+
+function startTimer() {
+  timeLeft = 40;
+  document.getElementById("timer").innerText = "الوقت: " + timeLeft + " ثانية";
+  timer = setInterval(() => {
+    timeLeft--;
+    document.getElementById("timer").innerText = "الوقت: " + timeLeft + " ثانية";
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      nextQuestion();
+    }
+  }, 1000);
+}
+
+function showQuestion() {
+  let q = questions[currentQuestion];
+  let quizDiv = document.getElementById("quiz");
+  quizDiv.innerHTML = `
+    <div class="question">${q.q}</div>
+    <div class="options">
+      ${q.options.map((opt, i) => `<label><input type="radio" name="option" value="${i}"> ${opt}</label>`).join("")}
+    </div>
+  `;
+  startTimer();
+}
+
+function nextQuestion() {
+  clearInterval(timer);
+  let selected = document.querySelector('input[name="option"]:checked');
+  if (selected && parseInt(selected.value) === questions[currentQuestion].answer) {
+    score++;
+  }
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    showQuestion();
+  } else {
+    document.getElementById("quiz").innerHTML = "";
+    document.getElementById("timer").innerHTML = "";
+    document.getElementById("nextBtn").style.display = "none";
+    document.getElementById("result").innerHTML = `<h3>انتهى الاختبار! نتيجتك: ${score} من ${questions.length}</h3>`;
+  }
+}
+
+showQuestion();
+</script>
+</body>
+</html>
